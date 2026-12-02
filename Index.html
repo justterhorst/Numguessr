@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Numguessr – The Daily Price Guessing Game</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&display=swap">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#111827;--muted:#6b7280;--accent:#1f4e9c;--sec:#ff6b35;--line:#dfe2e7;--g:#1f4e9c;--y:#ff6b35;--r:#b9bec6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--card:#1a1d23;--text:#f3f4f6;--muted:#9ca3af;--line:#2d313a;--accent:#5b8def;--g:#5b8def;--r:#4b515c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--card:#1a1d23;--text:#f3f4f6;--muted:#9ca3af;--line:#2d313a;--accent:#5b8def;--g:#5b8def;--r:#4b515c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+header.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.logo{font-family:"Unbounded","Arial Black",Impact,system-ui,sans-serif;font-weight:900;font-size:22px;letter-spacing:-1px;text-transform:uppercase}
+.logo{color:var(--text)}.logo span{color:var(--sec)}
+.nav{display:flex;gap:6px}
+.ic{background:var(--card);color:var(--text);border:1px solid var(--line);padding:8px 11px;border-radius:10px;font-size:16px;line-height:1}
+.hero h2{font-family:"Unbounded","Arial Black",system-ui,sans-serif;font-size:20px;line-height:1.25;margin:0 0 6px;letter-spacing:-.5px}
+.hero p{margin:0 0 16px;color:var(--muted);font-size:15px}
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.pill{background:var(--card);color:var(--text);border:2px solid var(--line);padding:10px 0;font-size:12px;white-space:nowrap;border-radius:12px;font-weight:700;box-shadow:0 2px 0 var(--line)}
+.pill.on{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.dots{display:flex;gap:6px;margin-bottom:14px}
+.dot{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}.dot.now{background:var(--muted);opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:12px}
+.q{font-size:20px;font-weight:650;margin:0 0 14px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text)}
+input:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;font-weight:700;border:1px solid rgba(0,0,0,.18);border-radius:12px;padding:12px 18px;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.28),0 6px 14px rgba(31,78,156,.22);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,.28)}
+.unit,.small{color:var(--muted);font-size:13px}
+.unit{margin-top:8px}
+.res{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.res:first-child{border-top:0}
+.big{font-family:"Unbounded","Arial Black",system-ui,sans-serif;font-size:40px;font-weight:900;text-align:center;margin:4px 0}
+.emo{text-align:center;font-size:26px;letter-spacing:4px;margin-bottom:12px}
+.hid{display:none}
+.steps{display:grid;gap:10px;margin:22px 0 8px}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.step i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:14px}
+h3{font-size:17px;margin:0 0 10px}
+footer{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--muted)}
+footer nav{display:flex;justify-content:center;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+footer a{color:var(--text);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);max-width:440px;width:calc(100% - 32px);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog p,dialog li{font-size:15px}
+dialog ul{padding-left:20px;margin:8px 0}
+dialog form{display:flex;gap:8px;margin-top:14px}
+.home{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+#home.hid,#game.hid{display:none}
+.home .logo{font-size:clamp(28px,9.5vw,50px);margin-bottom:2px}
+.tag{margin:0 0 18px;color:var(--muted);font-size:16px}
+.btn{width:100%;max-width:280px;padding:15px;font-size:17px}
+.alt{background:transparent;color:var(--text);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.hn{margin-top:22px}
+button,.q,h3,.sub,.big,.tag,.hero h2,input{font-family:"Unbounded","Arial Black",system-ui,sans-serif}
+button{font-size:14px}
+.q{font-size:17px;line-height:1.4;font-weight:700}
+h3{font-size:15px}
+.sub{font-size:11px}
+.tag{font-size:14px}
+input{font-size:18px;font-weight:700}
+.pill{font-size:10px;letter-spacing:-.2px;position:relative}
+.pill.dn::after{content:"";position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--sec)}
+.cs{display:flex;justify-content:space-between;align-items:center}
+.sn{font-family:"Unbounded","Arial Black",system-ui,sans-serif;font-size:34px;font-weight:900;color:var(--sec);line-height:1.1}
+.sdw{display:flex;gap:5px}
+.sd{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.sd.on{background:var(--sec)}
+.bars{display:flex;gap:6px;align-items:flex-end;height:110px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
+.bar{width:100%;max-width:30px;background:var(--accent);border-radius:5px 5px 0 0;opacity:.55}
+.bar.now{opacity:1;background:var(--sec)}
+.bv,.bl{font-size:10px;color:var(--muted)}
+.cmp{display:flex;gap:14px;align-items:center;margin:12px 0;font-size:14px;flex-wrap:wrap}
+.df{background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+#chart{margin:14px 0 16px;padding-top:14px;border-top:1px solid var(--line)}
+.ur{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.ur .unit{margin:0}
+.hint{padding:4px 10px;font-size:10px;background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;border-radius:999px;white-space:nowrap}
+.sl{font-family:"Unbounded","Arial Black",system-ui,sans-serif;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+dialog[open]{animation:pin .3s cubic-bezier(.2,.9,.3,1)}
+dialog[open]::backdrop{animation:bk .3s ease}
+dialog.out{animation:pout .2s ease forwards}
+dialog.out::backdrop{animation:bko .2s ease forwards}
+@keyframes pin{from{transform:translateY(40px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes pout{to{transform:translateY(40px) scale(.96);opacity:0}}
+@keyframes bk{from{opacity:0}}
+@keyframes bko{to{opacity:0}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.92)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+button.pop{animation:pop .35s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.res,#game:not(.hid){animation:fi .35s ease}
+.tw{white-space:nowrap}
+.tq{display:inline-grid;place-items:center;width:18px;height:18px;padding:0;margin-left:4px;border-radius:50%;background:var(--sec);color:#fff;font-size:11px;font-weight:700;vertical-align:middle;position:relative;top:-1px;border:0;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+#tsvg svg{width:100%;height:auto;border-radius:10px;margin-bottom:12px;display:block}
+.hn a{color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.chip{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:middle}
+.chip.g{background:var(--g)}.chip.y{background:var(--y)}.chip.r{background:var(--r)}
+.chip.big{width:28px;height:28px;margin:0 3px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<section id="home" class="home">
+<div class="logo">Numguessr<span>.</span></div>
+<p class="tag">The daily price guessing game.</p>
+<button class="btn" id="play-btn">Play</button>
+<button class="btn alt" id="login-btn">Log in</button>
+<p class="small hn"><a data-open="d-privacy">Privacy</a> · <a data-open="d-about">About</a></p>
+</section>
+<div id="game" class="hid">
+<header class="top">
+<div><div class="logo">Numguessr<span>.</span></div><div class="sl">Daily price guessing game</div></div>
+<div class="nav">
+<button class="ic" data-open="d-how" aria-label="How to play">?</button>
+<button class="ic" data-open="d-about" aria-label="About">i</button>
+<button class="ic" id="theme" aria-label="Light or dark">◐</button>
+</div>
+</header>
+<section class="hero">
+<h2>Guess the price.<br>5 questions. 1 minute.</h2>
+<p>How much did it cost? Pick a difficulty and get as close as you can. Everyone plays the same questions each day.</p>
+</section>
+<div class="pills" id="pills"></div>
+<p class="sub" id="sub"></p>
+<div class="dots" id="dots"></div>
+<div id="play" class="card">
+<p class="q" id="q"></p>
+<div class="row"><input id="in" inputmode="decimal" placeholder="Your guess" autocomplete="off"><button id="go">Guess</button></div>
+<div class="ur"><div class="unit" id="unit"></div><button class="hint" id="hint">Hint (-10)</button></div>
+</div>
+<div id="done" class="card hid">
+<div class="small" style="text-align:center" id="dl"></div>
+<div class="big" id="tot"></div>
+<div class="emo" id="emo"></div>
+<div id="chart"></div>
+<button id="share" style="width:100%">Share your result</button>
+<p class="small" id="stats" style="text-align:center;margin:12px 0 0"></p>
+<p class="small" id="next" style="text-align:center;margin:4px 0 0"></p>
+</div>
+<div class="card hid" id="log"></div>
+<section class="steps">
+<h3>How it works</h3>
+<div class="step"><i>1</i><div>Choose Easy, Hard, Pro or Impossible.</div></div>
+<div class="step"><i>2</i><div>Guess the price of five things. The closer you are, the more points you get, up to 100 per question.</div></div>
+<div class="step"><i>3</i><div>Share your score and come back tomorrow for new questions.</div></div>
+<button class="alt" data-open="d-how" style="margin-top:8px">Read the full rules</button>
+</section>
+<footer>
+<nav><a data-open="d-how">How to play</a><a data-open="d-about">About</a><a data-open="d-privacy">Privacy</a><a data-open="d-credits">Credits</a></nav>
+<div>© 2026 Numguessr</div>
+</footer>
+</div>
+<dialog id="d-term"><div id="tsvg"></div><h3 id="tt"></h3><p id="tx"></p>
+<form method="dialog"><button>Close</button></form></dialog>
+<dialog id="d-consent"><h3>Before you play</h3>
+<p>Do you agree to our <a data-open="d-privacy" style="text-decoration:underline;cursor:pointer">privacy terms</a>? Your scores and streak are saved on your own device.</p>
+<form method="dialog"><button class="alt" value="no">Decline</button><button value="yes">I agree</button></form></dialog>
+<dialog id="d-login"><h3>Account</h3>
+<p class="small" id="who"></p>
+<div id="a-in"><input id="a-mail" type="email" placeholder="Email" autocomplete="email" style="width:100%;margin-bottom:8px;font-size:15px">
+<input id="a-pass" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" style="width:100%;font-size:15px">
+<div style="display:flex;gap:8px;margin-top:12px"><button id="a-login" style="flex:1">Log in</button><button id="a-signup" class="alt" style="flex:1">Sign up</button></div></div>
+<button id="a-out" class="hid" style="width:100%">Log out</button>
+<p class="small" id="amsg"></p>
+<form method="dialog"><button class="alt">Close</button></form></dialog>
+<dialog id="d-how"><h3>How to play</h3>
+<p>Five price questions a day, one guess each. Pick a difficulty above.</p>
+<ul style="list-style:none;padding:0"><li><i class="chip g"></i>Within about 5%: 90+ points</li><li><i class="chip y"></i>Pretty close: 60 to 89 points</li><li><i class="chip r"></i>Way off: under 60 points</li></ul>
+<p>A perfect run is 500 points. New questions arrive at midnight.</p>
+<p>On Hard, Pro and Impossible you can use one small hint per question. It costs 10 points.</p>
+<form method="dialog"><button>Got it</button></form></dialog>
+<dialog id="d-about"><h3>About Numguessr</h3>
+<p>Numguessr is a free daily game for anyone with a feel for prices. No account, no fuss, just one minute a day.</p>
+<p>Got a question idea? Contact details are coming soon.</p>
+<form method="dialog"><button>Close</button></form></dialog>
+<dialog id="d-privacy"><h3>Privacy</h3>
+<p>You can play without an account. Then your scores and streak stay on your own device, in your browser.</p>
+<p>If you create an account, we store your email address, scores and streaks with our provider Supabase, so you can use them on other devices. You can ask us to delete your account at any time.</p>
+<form method="dialog"><button>Close</button></form></dialog>
+<dialog id="d-credits"><h3>Credits</h3>
+<ul><li>Concept and design: the Numguessr team</li><li>Built with help from Claude (Anthropic)</li><li>Prices are rounded, commonly reported figures and can differ by source</li></ul>
+<form method="dialog"><button>Close</button></form></dialog>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const L={easy:{n:"Easy",e:"🟢",s:.6},hard:{n:"Hard",e:"🟠",s:.7},pro:{n:"Pro",e:"🔴",s:.8},impossible:{n:"Impossible",e:"💀",s:1.2}};
+const P={
+easy:[["How tall is the Eiffel Tower?",330,"metres"],["How many bones does an adult human have?",206,"bones"],["How many keys does a standard piano have?",88,"keys"],["How far is the Moon from Earth, on average?",384400,"kilometres"],["How long is a marathon?",42.195,"kilometres"],["How tall is Mount Everest?",8849,"metres"],["How many people live on Earth?",8100000000,"people"],["How many teeth does an adult human have?",32,"teeth"],["How long is the Great Wall of China?",21000,"kilometres"],["How many countries are UN members?",193,"countries"],["How fast does light travel?",299792,"kilometres per second"],["How tall is the Statue of Liberty, ground to torch?",93,"metres"]],
+hard:[["How deep is the Mariana Trench?",10935,"metres"],["How long is the Nile?",6650,"kilometres"],["How tall is the Burj Khalifa?",828,"metres"],["How much does a blue whale weigh?",150000,"kilograms"],["How tall is Angel Falls in Venezuela?",979,"metres"],["How many people live in Australia?",27000000,"people"],["How big is the Sahara?",9200000,"square kilometres"],["How long is the Amazon River?",6400,"kilometres"],["How old is the Earth?",4500000000,"years"],["What is the diameter of the Earth?",12742,"kilometres"],["How tall is Mont Blanc?",4806,"metres"],["How many people live in Canada?",41000000,"people"]],
+pro:[["How hot is the surface of the Sun?",5500,"°C"],["How long is the Panama Canal?",82,"kilometres"],["How tall is Mount Kilimanjaro?",5895,"metres"],["How fast is sound in air at sea level?",343,"metres per second"],["How far is the Sun from Earth?",149600000,"kilometres"],["How much does the Eiffel Tower weigh?",10100,"tonnes"],["How long is the Trans-Siberian Railway?",9289,"kilometres"],["How deep is Lake Baikal?",1642,"metres"],["How many people live in Iceland?",380000,"people"],["How tall is Olympus Mons on Mars?",22,"kilometres"],["How long is the Suez Canal?",193,"kilometres"]],
+impossible:[["How many neurons are in the human brain?",86000000000,"neurons"],["How far is Proxima Centauri?",40208000000000,"kilometres"],["How much does the Earth weigh?",5.97e24,"kilograms"],["How old is the universe?",13800000000,"years"],["How wide is the Milky Way?",100000,"light years"],["How far is the Andromeda galaxy?",2500000,"light years"],["How many cells are in the human body?",37000000000000,"cells"],["What is the radius of the Sun?",696000,"kilometres"],["What is the surface area of the Earth?",510000000,"square kilometres"],["How many seconds are in a year?",31536000,"seconds"]]};
+const D0=Date.UTC(2026,11,1),now=new Date();
+const day=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-D0)/864e5);
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(lv){const p=P2[lv],N=p.length;return [0,1,2,3,4].map(k=>{const t=Math.max(0,day)*5+k,c=Math.floor(t/N),r=rng(c*7919+13+Object.keys(L).indexOf(lv)*101),i=p.map((_,x)=>x);for(let x=N-1;x>0;x--){const j=Math.floor(r()*(x+1));[i[x],i[j]]=[i[j],i[x]]}return p[i[t%N]]})}
+function pickOld(lv){const p=P2[lv],r=rng(day*7919+13+Object.keys(L).indexOf(lv)*101),i=p.map((_,k)=>k);for(let k=i.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[i[k],i[j]]=[i[j],i[k]]}return i.slice(0,5).map(k=>p[k])}
+const K={
+star:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#0d1b3a"/><circle cx="60" cy="35" r="11" fill="#ff6b35"/><path d="M60 10v8M60 52v8M32 35h8M80 35h8M40 15l5 5M75 50l5 5M80 15l-5 5M45 50l-5 5" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="1.5" fill="#fff"/><circle cx="105" cy="55" r="1.5" fill="#fff"/><circle cx="100" cy="14" r="1" fill="#fff"/></svg>',
+galaxy:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#0d1b3a"/><ellipse cx="60" cy="35" rx="46" ry="12" transform="rotate(-22 60 35)" fill="none" stroke="#5b8def" stroke-width="3"/><ellipse cx="60" cy="35" rx="32" ry="8" transform="rotate(-22 60 35)" fill="none" stroke="#9db8f5" stroke-width="2"/><circle cx="60" cy="35" r="5" fill="#ff6b35"/></svg>',
+brain:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#eef2fb"/><g stroke="#1f4e9c" stroke-width="2"><path d="M20 20L50 35L30 55M50 35L85 22M50 35L80 52M85 22L100 40M80 52L100 40"/></g><g fill="#ff6b35"><circle cx="20" cy="20" r="6"/><circle cx="50" cy="35" r="7"/><circle cx="30" cy="55" r="5"/><circle cx="85" cy="22" r="6"/><circle cx="80" cy="52" r="5"/><circle cx="100" cy="40" r="6"/></g></svg>',
+mountain:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#dbe7fb"/><circle cx="95" cy="16" r="8" fill="#ff6b35"/><path d="M0 70L38 15L60 42L80 25L120 70Z" fill="#1f4e9c"/><path d="M38 15l-9 12 9-4 7 5z" fill="#fff"/></svg>',
+water:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#dbe7fb"/><path d="M0 25q15-10 30 0t30 0 30 0 30 0v45H0z" fill="#1f4e9c"/><path d="M0 45q15-10 30 0t30 0 30 0 30 0v25H0z" fill="#173d7c"/><circle cx="95" cy="14" r="7" fill="#ff6b35"/></svg>',
+scale:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#eef2fb"/><path d="M10 40h100" stroke="#1f4e9c" stroke-width="4"/><path d="M10 30v20M35 34v12M60 30v20M85 34v12M110 30v20" stroke="#ff6b35" stroke-width="3"/></svg>'};
+const G=[
+[/Proxima/,"Proxima Centauri","The closest star to our Sun, about 4.2 light years away. Its light takes more than four years to reach us.","star"],
+[/light years?/,"Light year","The distance light travels in one year, roughly 9.5 trillion kilometres. Astronomers use it because distances in space are enormous.","star"],
+[/Andromeda/,"Andromeda galaxy","The nearest large galaxy to ours, home to around a trillion stars. On a dark night it is visible as a faint smudge.","galaxy"],
+[/Milky Way/,"Milky Way","Our home galaxy: a spiral of hundreds of billions of stars, including the Sun.","galaxy"],
+[/universe/,"Universe","Everything that exists: all space, matter and energy. Its age is estimated from how fast space is expanding.","galaxy"],
+[/radius/,"Radius","The distance from the centre of a sphere to its surface. It is half of the diameter.","star"],
+[/neurons/,"Neuron","A nerve cell that passes on electrical signals. The brain uses billions of them to think, feel and move.","brain"],
+[/cells/,"Cell","The smallest living building block of the body. Estimates for the human body run into tens of trillions.","brain"],
+[/Earth weigh/,"Mass","How much matter an object contains. In daily life we call it weight.","scale"],
+[/Mariana/,"Mariana Trench","The deepest known part of the ocean, in the western Pacific near Guam.","water"],
+[/Angel Falls/,"Angel Falls","The world’s tallest uninterrupted waterfall, in the jungle of Venezuela.","water"],
+[/Baikal/,"Lake Baikal","A lake in Siberia, Russia, and the deepest lake on Earth.","water"],
+[/Olympus Mons/,"Olympus Mons","A giant volcano on Mars and the tallest known mountain in our solar system.","mountain"],
+[/Kilimanjaro/,"Mount Kilimanjaro","A volcano in Tanzania and the highest mountain in Africa.","mountain"],
+[/Sahara/,"Sahara","The largest hot desert in the world, covering much of North Africa.","mountain"],
+[/Trans-Siberian/,"Trans-Siberian Railway","A railway across Russia from Moscow to Vladivostok on the Pacific coast.","scale"],
+[/Suez|Panama/,"Canal","A man-made waterway that lets ships take a shortcut between seas or oceans.","water"],
+[/tonnes/,"Tonne","A metric ton: 1,000 kilograms.","scale"]];
+const CUR={"US dollars":"$","euros":"€","pounds":"£"};
+function hintText(a,u){const e=Math.pow(10,Math.floor(Math.log10(a)));return "between "+fmt(e,u)+" and "+fmt(e*10,u)}
+function yr(t){return t.replace(/ in (\d{4})\?$/," ($1)?")}
+function mark(t){const m=[];G2.forEach((g,i)=>{const r=g[0].exec(t);if(r)m.push([r.index,r[0].length,i])});m.sort((a,b)=>a[0]-b[0]);let o="",p=0;m.forEach(x=>{if(x[0]<p)return;o+=t.slice(p,x[0])+'<span class="tw">'+t.substr(x[0],x[1])+'<button class="tq" data-t="'+x[2]+'" aria-label="Explain">?</button></span>';p=x[0]+x[1]});return o+t.slice(p)}
+function bindTerms(){document.querySelectorAll(".tq").forEach(b=>b.onclick=()=>{const g=G2[b.dataset.t];$("tsvg").innerHTML=K[g[3]];$("tt").textContent=g[1];$("tx").textContent=g[2];$("d-term").showModal()})}
+const P2={
+easy:[["What was the launch price of the original iPhone (2007, 4GB)?",499,"US dollars"],["What was the launch price of the PlayStation 5 (disc edition, 2020)?",499,"US dollars"],["What was the launch price of the Nintendo Switch (2017)?",299,"US dollars"],["What was the launch price of the first iPad (2010)?",499,"US dollars"],["What was the launch price of the first Apple Watch (2015)?",349,"US dollars"],["What did a Ford Model T cost in 1908?",850,"US dollars"],["What was the launch price of the original Xbox (2001)?",299,"US dollars"],["What was the launch price of the original Game Boy (1989)?",90,"US dollars"],["What was the launch price of the first Kindle (2007)?",399,"US dollars"],["What is the average price of a Big Mac in the US?",5.7,"US dollars"],["What was the launch price of the PlayStation 1 in the US (1995)?",299,"US dollars"]],
+hard:[["What was the launch price of the Apple Vision Pro (2024)?",3499,"US dollars"],["What is the average price of a new car in the US?",48000,"US dollars"],["What does a 30-second Super Bowl ad cost (2024)?",7000000,"US dollars"],["What was the production budget of Titanic (1997)?",200000000,"US dollars"],["What was the production budget of Avatar (2009)?",237000000,"US dollars"],["What was the production budget of the first Star Wars film (1977)?",11000000,"US dollars"],["What did it cost to build the Golden Gate Bridge?",35000000,"US dollars"],["What did it cost to build the Burj Khalifa?",1500000000,"US dollars"],["What did Facebook pay for Instagram in 2012?",1000000000,"US dollars"],["What did Google pay for YouTube in 2006?",1650000000,"US dollars"]],
+pro:[["What price did Salvator Mundi fetch at auction in 2017?",450300000,"US dollars"],["What price did a Ferrari 250 GTO fetch at auction in 2018?",48400000,"US dollars"],["What does one F-35 fighter jet cost, roughly?",80000000,"US dollars"],["What is the list price of a Boeing 747-8?",418000000,"US dollars"],["What did the James Webb Space Telescope cost?",10000000000,"US dollars"],["What did the United States pay Russia for Alaska in 1867?",7200000,"US dollars"],["What did the United States pay for the Louisiana Purchase in 1803?",15000000,"US dollars"],["What price did a Pikachu Illustrator card fetch in 2022?",5275000,"US dollars"],["What price did the Patek Philippe Grandmaster Chime fetch in 2019?",31000000,"US dollars"],["What did the Manhattan Project cost, roughly?",2000000000,"US dollars"]],
+impossible:[["What did the International Space Station cost, roughly?",150000000000,"US dollars"],["What is the GDP of the entire world per year (2023)?",105000000000000,"US dollars"],["What did the Three Gorges Dam cost?",30000000000,"US dollars"],["How much money did the Marshall Plan provide to Europe?",13000000000,"US dollars"],["What would one gram of antimatter cost, by NASA’s estimate?",62500000000000,"US dollars"],["What did the Space Shuttle program cost in total, roughly?",200000000000,"US dollars"],["What did the Apollo program cost at the time?",25800000000,"US dollars"],["How large was the US bank bailout program TARP in 2008?",700000000000,"US dollars"],["What did the USS Gerald R. Ford aircraft carrier cost?",13000000000,"US dollars"],["What did the Large Hadron Collider cost to build, roughly?",5000000000,"US dollars"]]};
+Object.assign(K,{
+coin:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#eef2fb"/><circle cx="60" cy="35" r="24" fill="#ff6b35"/><circle cx="60" cy="35" r="18" fill="none" stroke="#fff" stroke-width="2"/><path d="M60 24v22M53 30q7-6 14 0t-14 10q8 5 14 0" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+frame:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#eef2fb"/><rect x="30" y="8" width="60" height="54" fill="#8a5a2b"/><rect x="36" y="14" width="48" height="42" fill="#dbe7fb"/><path d="M36 56l16-22 12 14 8-8 12 16z" fill="#1f4e9c"/><circle cx="72" cy="26" r="5" fill="#ff6b35"/></svg>',
+rocket:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#0d1b3a"/><path d="M60 8q14 14 10 38H50q-4-24 10-38z" fill="#fff"/><circle cx="60" cy="28" r="5" fill="#5b8def"/><path d="M50 40l-10 12 10-3zM70 40l10 12-10-3zM55 48h10l-5 14z" fill="#ff6b35"/></svg>',
+car:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#eef2fb"/><path d="M25 42l12-16h38l16 16z" fill="#1f4e9c"/><rect x="10" y="42" width="100" height="12" rx="5" fill="#1f4e9c"/><circle cx="35" cy="56" r="8" fill="#111827"/><circle cx="85" cy="56" r="8" fill="#111827"/><circle cx="35" cy="56" r="3" fill="#ff6b35"/><circle cx="85" cy="56" r="3" fill="#ff6b35"/></svg>',
+building:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#dbe7fb"/><path d="M52 66V30l8-20 8 20v36z" fill="#1f4e9c"/><rect x="30" y="40" width="16" height="26" fill="#173d7c"/><rect x="74" y="34" width="16" height="32" fill="#173d7c"/><circle cx="100" cy="14" r="7" fill="#ff6b35"/></svg>'});
+const G2=[
+[/launch price/,"Launch price","The official price when a product first goes on sale.","coin"],
+[/list price/,"List price","The official price before any discount. Buyers of big items usually pay less.","coin"],
+[/Salvator Mundi/,"Salvator Mundi","A painting attributed to Leonardo da Vinci. In 2017 it sold for the highest price ever paid for an artwork.","frame"],
+[/GDP/,"GDP","Gross domestic product: the total value of everything produced in a country in a year.","coin"],
+[/Marshall Plan/,"Marshall Plan","A US programme after World War II that sent money to rebuild Western Europe.","coin"],
+[/TARP/,"TARP","Troubled Asset Relief Program: a 2008 US rescue package to stabilise banks during the financial crisis.","coin"],
+[/Louisiana Purchase/,"Louisiana Purchase","The 1803 deal in which the US bought a huge territory from France, roughly doubling its size.","coin"],
+[/Alaska/,"Alaska","The largest US state. The United States bought it from Russia in 1867.","mountain"],
+[/Pikachu Illustrator/,"Pikachu Illustrator","An extremely rare Pokémon card given to winners of a 1998 illustration contest in Japan.","frame"],
+[/Patek Philippe/,"Patek Philippe","A Swiss luxury watchmaker. The Grandmaster Chime is a one-off watch with 20 complications.","coin"],
+[/Ferrari 250 GTO/,"Ferrari 250 GTO","A race car from the early 1960s. Only 36 were made, which makes it one of the rarest cars ever.","car"],
+[/Model T/,"Ford Model T","The first mass-produced affordable car, built from 1908.","car"],
+[/F-35/,"F-35","A stealth fighter jet built by Lockheed Martin.","rocket"],
+[/747-8/,"Boeing 747-8","The largest version of the jumbo jet.","rocket"],
+[/James Webb/,"James Webb Telescope","A space telescope launched in 2021 that observes the earliest galaxies.","star"],
+[/Manhattan Project/,"Manhattan Project","The secret US programme in World War II that built the first atomic bombs.","coin"],
+[/Three Gorges/,"Three Gorges Dam","The world’s largest power station, on the Yangtze River in China.","water"],
+[/International Space Station/,"Space Station","A research laboratory orbiting Earth, built and run by several countries.","rocket"],
+[/Space Shuttle/,"Space Shuttle","NASA’s reusable spacecraft programme, which ran from 1981 to 2011.","rocket"],
+[/Apollo/,"Apollo program","NASA’s programme that landed astronauts on the Moon between 1969 and 1972.","rocket"],
+[/antimatter/,"Antimatter","The mirror version of normal matter. It is so hard to make that it is absurdly expensive.","star"],
+[/Large Hadron Collider/,"Large Hadron Collider","A 27 km ring beneath Switzerland and France where scientists smash particles together.","scale"],
+[/carrier/,"Aircraft carrier","A huge warship that works as a floating airbase.","water"],
+[/Vision Pro/,"Vision Pro","A mixed-reality headset made by Apple.","coin"],
+[/Super Bowl/,"Super Bowl","The championship game of American football and one of the most watched TV events of the year.","coin"],
+[/Golden Gate/,"Golden Gate Bridge","A famous suspension bridge in San Francisco, opened in 1937.","water"],
+[/Burj Khalifa/,"Burj Khalifa","The tallest building in the world, in Dubai.","building"]];
+const D=(q,a)=>[q,a,"US dollars"];
+P2.easy.push(D("What was the launch price of the first iPod (2001)?",399),D("What was the launch price of the Nintendo Wii (2006)?",249),D("What was the launch price of the PlayStation 2 (2000)?",299),D("What was the launch price of the Sega Dreamcast (1999)?",199),D("What was the launch price of the Nintendo 64 (1996)?",199),D("What was the launch price of the PlayStation 4 (2013)?",399),D("What was the launch price of the Xbox One (2013)?",499),D("What was the launch price of the Steam Deck (2022)?",399),D("What was the launch price of the Nintendo Switch OLED (2021)?",350),D("What was the launch price of the first Amazon Echo (2014)?",199));
+P2.hard.push(D("What was the production budget of Jurassic Park (1993)?",63e6),D("What was the production budget of Gravity (2013)?",100e6),D("What was the production budget of The Dark Knight (2008)?",185e6),D("What was the production budget of Inception (2010)?",160e6),D("What was the production budget of Toy Story (1995)?",30e6),D("What did it cost to build the Empire State Building (1931)?",41e6),D("What did it cost to build the Hoover Dam (1936)?",49e6),D("What did Google pay for Android in 2005?",50e6),D("What did Amazon pay for Twitch in 2014?",970e6));
+P2.pro.push(D("What did Microsoft pay for Skype in 2011?",8.5e9),D("What did Disney pay for Pixar in 2006?",7.4e9),D("What did Disney pay for Marvel in 2009?",4e9),D("What did Disney pay for Lucasfilm in 2012?",4.05e9),D("What did Amazon pay for Whole Foods in 2017?",13.7e9),D("What did Microsoft pay for LinkedIn in 2016?",26.2e9),D("What did Facebook pay for WhatsApp in 2014?",19e9),D("What did Microsoft pay for Minecraft maker Mojang in 2014?",2.5e9),D("What was the production budget of Avengers: Endgame (2019)?",356e6),D("What did the United States spend building the Panama Canal?",375e6));
+P2.impossible.push(D("What did Elon Musk pay for Twitter in 2022?",44e9),D("What did the Sochi Winter Olympics (2014) cost?",51e9),D("How much did the world spend on militaries in 2023?",2.44e12),D("What was Apple’s revenue in 2023?",383e9),D("What was Walmart’s revenue in 2024?",648e9),D("What was Amazon’s revenue in 2023?",575e9),D("What is NASA’s yearly budget, roughly?",25e9),D("How big was the global art market in 2023?",65e9),D("How much did the global video game industry earn in 2023?",184e9),D("What was Microsoft’s revenue in 2023?",212e9));
+G2.push([/Dreamcast/,"Dreamcast","A games console made by Sega, released in 1999.","coin"],[/Steam Deck/,"Steam Deck","A handheld gaming PC made by Valve.","coin"],[/Skype/,"Skype","An early and popular video calling service.","coin"],[/Pixar/,"Pixar","The animation studio behind Toy Story, bought by Disney in 2006.","frame"],[/Lucasfilm/,"Lucasfilm","The film company behind Star Wars and Indiana Jones.","frame"],[/Mojang/,"Mojang","The Swedish studio that created Minecraft.","coin"],[/Sochi/,"Sochi","A Russian city that hosted the 2014 Winter Olympics.","mountain"],[/revenue/,"Revenue","The total money a company takes in from sales, before costs are subtracted.","coin"],[/Twitch/,"Twitch","A website where people watch live video game streams.","coin"],[/Android/,"Android","The operating system that runs most of the world’s smartphones.","coin"]);
+const SB_URL="https://bsycdwjyyyevzzamksje.supabase.co",SB_KEY="sb_publishable_KKXX3cDmVF9gaB-oMN0wTA_e6q343xL";
+const sb=(window.supabase&&SB_URL.startsWith("https"))?supabase.createClient(SB_URL,SB_KEY):null;
+P2.easy.push(D("What did a Coca-Cola cost when it was first sold in 1886?",0.05),D("What is the average price of a US movie ticket (2023)?",11),D("What does the game Minecraft cost on PC?",30),D("What did a Raspberry Pi 1 Model B cost at launch (2012)?",35),D("What was the launch price of the first AirPods (2016)?",159),D("What was the launch price of the first Apple Pencil (2015)?",99),["What was the launch price of Mario Kart 8 Deluxe in Europe (2017)?",59.99,"euros"],D("What does the LEGO Millennium Falcon (75192) cost at launch?",800),D("What does a new big video game cost at launch (2023)?",70),["What did Paris Saint-Germain pay for Neymar in 2017?",222e6,"euros"]);
+P2.hard.push(["What did Liverpool pay for Virgil van Dijk in 2018?",75e6,"pounds"],["What did Barcelona pay for Frenkie de Jong in 2019?",75e6,"euros"],["What did Manchester City pay for Jack Grealish in 2021?",100e6,"pounds"]);
+P2.pro.push(["What did Manchester United pay for Paul Pogba in 2016?",105e6,"euros"],["What did Paris Saint-Germain pay for Kylian Mbappé in 2018?",180e6,"euros"]);
+for(const t of ["Launch price","List price","Revenue"]){const i=G2.findIndex(g=>g[1]===t);if(i>-1)G2.splice(i,1)}
+Object.assign(K,{ball:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#eef2fb"/><circle cx="60" cy="35" r="26" fill="#fff" stroke="#111827" stroke-width="3"/><path d="M60 22l10 7-4 12H54l-4-12z" fill="#111827"/><path d="M60 22V9M70 29l12-4M66 41l8 10M54 41l-8 10M50 29l-12-4" stroke="#111827" stroke-width="2"/></svg>',device:'<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#eef2fb"/><rect x="40" y="8" width="40" height="54" rx="6" fill="#111827"/><rect x="44" y="14" width="32" height="38" fill="#dbe7fb"/><circle cx="60" cy="57" r="2" fill="#ff6b35"/></svg>'});
+G2.push([/Kindle/,"Kindle","An e-reader made by Amazon: a small screen for reading books.","device"],[/Game Boy/,"Game Boy","A handheld games console made by Nintendo, released in 1989.","device"],[/iPod/,"iPod","Apple’s portable music player, first sold in 2001.","device"],[/Wii/,"Wii","A Nintendo console from 2006 that you play with motion controllers.","device"],[/Nintendo 64/,"Nintendo 64","A Nintendo console from 1996 with Mario 64 and GoldenEye.","device"],[/Echo/,"Amazon Echo","A smart speaker you control with your voice, using Alexa.","device"],[/AirPods/,"AirPods","Apple’s wireless earbuds.","device"],[/Apple Pencil/,"Apple Pencil","A stylus for drawing and writing on an iPad.","device"],[/Raspberry Pi/,"Raspberry Pi","A tiny, cheap computer the size of a credit card, popular with hobbyists and schools.","device"],[/Mario Kart/,"Mario Kart","A Nintendo kart racing game. The 8 Deluxe version is for the Switch.","device"],[/Minecraft/,"Minecraft","A building and survival game, one of the best-selling games ever.","device"],[/Millennium Falcon/,"Millennium Falcon","The famous spaceship from Star Wars. LEGO sells a huge model of it.","rocket"],[/Neymar/,"Neymar","A Brazilian forward. His 2017 move to Paris Saint-Germain is still the record transfer fee.","ball"],[/Mbapp/,"Kylian Mbappé","A French forward who joined Paris Saint-Germain in 2017 and Real Madrid in 2024.","ball"],[/Van Dijk/,"Virgil van Dijk","A Dutch defender and captain of the Netherlands.","ball"],[/Frenkie de Jong/,"Frenkie de Jong","A Dutch midfielder who left Ajax for Barcelona in 2019.","ball"],[/Grealish/,"Jack Grealish","An English winger who left Aston Villa for Manchester City.","ball"],[/Pogba/,"Paul Pogba","A French midfielder who returned to Manchester United from Juventus in 2016.","ball"]);
+const KEY="numguessr-prices-v1";
+let S={day:day,lv:"easy",runs:{},hs:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){S.lv=L[s.lv]?s.lv:"easy";if(s.day===day){S.runs=s.runs||{};S.hs=s.hs||{}}}}catch(e){}
+const $=id=>document.getElementById(id);
+const fmt=(n,u)=>(u==="euros"?"€":u==="pounds"?"£":"$")+n.toLocaleString("en-US",{maximumFractionDigits:2});
+const score=(g,a,s)=>Math.round(Math.max(0,100*(1-Math.abs(Math.log10(g/a))/s)));
+const cls=s=>s>=90?"g":s>=60?"y":"r",emo=s=>s>=90?"🟩":s>=60?"🟨":"🟥";
+function parse(s){s=s.trim().replace(/^(\d{1,3})((\.\d{3})+)$/,m=>m.replace(/\./g,"")).replace(/,(\d{1,2})$/,".$1").replace(/[\s,]/g,"");const n=parseFloat(s);return n>0?n:NaN}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const run=()=>S.runs[S.lv]||(S.runs[S.lv]=[]);
+function render(){
+const lv=S.lv,T=pick(lv),A=run(),n=A.length;
+$("pills").innerHTML=Object.keys(L).map(k=>'<button class="pill'+(k===lv?" on":"")+((S.runs[k]||[]).length>=5?" dn":"")+'" data-lv="'+k+'">'+L[k].n+"</button>").join("");
+document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{S.lv=b.dataset.lv;save();render()});
+$("sub").textContent="Numguessr #"+(day+1)+" · "+L[lv].n+" · 5 questions, 1 guess each";
+$("dots").innerHTML=T.map((_,i)=>'<div class="dot '+(i<n?cls(A[i].s):i===n?"now":"")+'"></div>').join("");
+if(n<5){$("q").innerHTML=(n+1)+". "+mark(yr(T[n][0]));$("unit").innerHTML="Guess in "+mark(T[n][2])+(CUR[T[n][2]]?" ("+CUR[T[n][2]]+")":"")+(S.hs[lv+n]?" · Hint: "+hintText(T[n][1],T[n][2]):"");bindTerms()}
+$("hint").classList.toggle("hid",lv==="easy"||n>=5||!!S.hs[lv+n]);
+$("play").classList.toggle("hid",n>=5);$("done").classList.toggle("hid",n<5);$("log").classList.toggle("hid",n<1);
+$("log").innerHTML=A.map((x,i)=>{const q=T[i],h=x.g>q[1]?"too high":x.g<q[1]?"too low":"spot on";return '<div class="res"><span><i class="chip '+cls(x.s)+'"></i>'+yr(q[0])+'<br><span class="small">You: '+fmt(x.g,q[2])+" · Answer: "+fmt(q[1],q[2])+" ("+h+(x.h?", hint used":"")+')</span></span><b>'+x.s+"</b></div>"}).join("");
+if(n>=5){$("dl").textContent=L[lv].n+" score today";$("tot").textContent=A.reduce((s,x)=>s+x.s,0)+" / 500";$("emo").innerHTML=A.map(x=>'<i class="chip big '+cls(x.s)+'"></i>').join("");showStats()}
+}
+function guess(){
+const g=parse($("in").value);if(isNaN(g)){$("in").focus();return}
+const A=run(),q=pick(S.lv)[A.length];
+const hu=!!S.hs[S.lv+A.length];A.push({g:g,s:Math.max(0,score(g,q[1],L[S.lv].s)-(hu?10:0)),h:hu});save();$("in").value="";
+if(A.length===5)finish();
+render();$("in").focus();
+}
+$("go").onclick=guess;
+$("hint").onclick=()=>{S.hs[S.lv+run().length]=1;save();render()};
+$("in").addEventListener("keydown",e=>{if(e.key==="Enter")guess()});
+function getStats(){let s={streak:0,last:-1,best:0,played:0};try{s=JSON.parse(localStorage.getItem("ballpark-stats"))||s}catch(e){}return s}
+function finish(){syncUp();const s=getStats();if(s.last!==day)s.streak=s.last===day-1?s.streak+1:1;s.last=day;s.played++;s.best=Math.max(s.best,run().reduce((a,x)=>a+x.s,0));try{localStorage.setItem("ballpark-stats",JSON.stringify(s))}catch(e){}}
+function getHist(){try{return JSON.parse(localStorage.getItem("ballpark-hist"))||{}}catch(e){return{}}}
+function drawChart(){
+const h=getHist(),lv=S.lv,tot=run().reduce((a,x)=>a+x.s,0);
+h[day]=h[day]||{};h[day][lv]=tot;try{localStorage.setItem("ballpark-hist",JSON.stringify(h))}catch(e){}
+const nm=["S","M","T","W","T","F","S"];let bars="",strip="";
+for(let i=6;i>=0;i--){const d=day-i,v=(h[d]||{})[lv]||0,any=!!h[d]&&Object.keys(h[d]).length>0,wd=new Date(D0+d*864e5).getUTCDay();
+bars+='<div class="bc"><div class="bv">'+(v||"")+'</div><div class="bar'+(d===day?" now":"")+'" style="height:'+Math.max(Math.round(v/500*70),v?3:2)+'px"></div><div class="bl">'+nm[wd]+'</div></div>';
+strip+='<span class="sd'+(any?" on":"")+'"></span>'}
+const y=(h[day-1]||{})[lv],df=y==null?"":(tot-y>=0?"+":"")+(tot-y);
+$("chart").innerHTML='<div class="cs"><div><div class="small">Daily streak</div><div class="sn">'+getStats().streak+'</div></div><div class="sdw">'+strip+'</div></div><div class="small" style="margin:14px 0 6px">'+L[lv].n+' · last 7 days</div><div class="bars">'+bars+'</div><div class="cmp"><span>Today <b>'+tot+'</b></span><span>Yesterday <b>'+(y==null?"–":y)+'</b></span>'+(df?'<span class="df">'+df+'</span>':"")+'</div>'}
+function showStats(){const s=getStats();$("stats").textContent="Streak: "+s.streak+" · Played: "+s.played+" · Best: "+s.best;tick();drawChart()}
+function tick(){const m=new Date();m.setHours(24,0,0,0);const d=Math.max(0,m-new Date()),p=v=>String(Math.floor(v)).padStart(2,"0");$("next").textContent="Next Numguessr in "+p(d/36e5)+":"+p(d%36e5/6e4)+":"+p(d%6e4/1e3)}
+setInterval(()=>{if(run().length>=5)tick()},1000);
+$("share").onclick=async()=>{
+const A=run(),txt="Numguessr #"+(day+1)+" · "+L[S.lv].n+" · "+A.reduce((s,x)=>s+x.s,0)+"/500\n"+A.map(x=>emo(x.s)).join("");
+try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){}
+try{await navigator.clipboard.writeText(txt);$("share").textContent="Copied ✓"}catch(e){$("share").textContent=txt.replace("\n"," ")}
+};
+try{const t=localStorage.getItem("ballpark-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const d=$(b.dataset.open);if(d&&d.showModal)d.showModal()});
+$("theme").onclick=()=>{const c=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n=c==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("ballpark-theme",n)}catch(e){}};
+const home=$("home"),game=$("game");
+function enter(){home.classList.add("hid");game.classList.remove("hid");render();try{if(!localStorage.getItem("ballpark-seen")){localStorage.setItem("ballpark-seen","1");const d=$("d-how");if(d.showModal)d.showModal()}}catch(e){}}
+$("play-btn").onclick=()=>{let ok=false;try{ok=localStorage.getItem("ballpark-consent")==="1"}catch(e){}if(ok)enter();else{const d=$("d-consent");d.returnValue="";d.showModal()}};
+$("d-consent").addEventListener("close",e=>{if(e.target.returnValue==="yes"){try{localStorage.setItem("ballpark-consent","1")}catch(x){}enter()}});
+$("login-btn").onclick=()=>$("d-login").showModal();
+document.querySelector("#game .logo").style.cursor="pointer";
+document.querySelector("#game .logo").onclick=()=>{game.classList.add("hid");home.classList.remove("hid")};
+let USER=null;
+const msg=t=>{$("amsg").textContent=t};
+function paintAuth(){$("login-btn").textContent=USER?"Account":"Log in";$("a-in").classList.toggle("hid",!!USER);$("a-out").classList.toggle("hid",!USER);$("who").textContent=USER?"Logged in as "+USER.email:""}
+const iso=d=>new Date(D0+d*864e5).toISOString().slice(0,10),dn=s=>Math.round((Date.parse(s+"T00:00:00Z")-D0)/864e5);async function syncUp(){
+  if(!sb||!USER)return;
+  const A=run();
+  if(A.length<5)return;
+
+  const game=await sb.from("game_results").upsert({
+    user_id:USER.id,
+    game_date:iso(day),
+    difficulty:S.lv,
+    score:A.reduce((a,x)=>a+x.s,0),
+    answers:A
+  },{onConflict:"user_id,game_date,difficulty"});
+
+  if(game.error){
+    alert("Game save error: "+game.error.message);
+    console.error(game.error);
+    return;
+  }
+
+  const s=getStats();
+
+  const stats=await sb.from("user_stats").upsert({
+    user_id:USER.id,
+    streak:s.streak,
+    best_score:s.best,
+    played:s.played,
+    updated_at:new Date().toISOString()
+  },{onConflict:"user_id"});
+
+  if(stats.error){
+    alert("Stats save error: "+stats.error.message);
+    console.error(stats.error);
+  } else {
+    console.log("Scores succesvol opgeslagen!");
+  }
+}
+async function syncDown(){if(!sb||!USER)return;try{const r=await sb.from("game_results").select("game_date,difficulty,score,answers");const data=r.data;if(!data||!data.length)return;const h=getHist(),ds=new Set();data.forEach(x=>{const d=dn(x.game_date);h[d]=h[d]||{};h[d][x.difficulty]=x.score;ds.add(d);if(d===day&&L[x.difficulty]&&x.answers)S.runs[x.difficulty]=x.answers});localStorage.setItem("ballpark-hist",JSON.stringify(h));let st=0,d=ds.has(day)?day:day-1;while(ds.has(d)){st++;d--}const s=getStats();s.streak=st;if(ds.has(day))s.last=day;s.played=Math.max(s.played,data.length);s.best=Math.max(s.best,...data.map(x=>x.score));localStorage.setItem("ballpark-stats",JSON.stringify(s));save();render()}catch(e){}}
+$("a-login").onclick=async()=>{if(!sb)return msg("Not connected yet.");const r=await sb.auth.signInWithPassword({email:$("a-mail").value.trim(),password:$("a-pass").value});msg(r.error?r.error.message:"")};
+$("a-signup").onclick=async()=>{if(!sb)return msg("Not connected yet.");const r=await sb.auth.signUp({email:$("a-mail").value.trim(),password:$("a-pass").value});msg(r.error?r.error.message:"Check your email to confirm your account.")};
+$("a-out").onclick=()=>{if(sb)sb.auth.signOut()};
+if(sb){sb.auth.getSession().then(r=>{USER=r.data.session?r.data.session.user:null;paintAuth();syncDown()});sb.auth.onAuthStateChange((_e,s)=>{const was=USER;USER=s?s.user:null;paintAuth();if(USER&&!was){syncDown();closeDlg($("d-login"),"")}})}else paintAuth();
+function closeDlg(d,v){d.classList.add("out");setTimeout(()=>{d.classList.remove("out");d.close(v)},200)}
+document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("submit",e=>{e.preventDefault();closeDlg(d,e.submitter?e.submitter.value:"")});d.addEventListener("cancel",e=>{e.preventDefault();closeDlg(d,"")})});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}});
+render();
+</script>
+</body>
+</html>
